@@ -141,6 +141,15 @@ require_once __DIR__ . '/../bd/auth.php';
         </a>
       </li>
 
+      <!-- ===================================================== INICIO AGREGADO: Salud de Sensores (Proyecto Huerta) -->
+      <li class="nav-item">
+        <a class="nav-link" href="salud_sensores.php">
+          <i class="fas fa-heartbeat"></i>
+          <span>Salud de sensores</span>
+        </a>
+      </li>
+      <!-- ===================================================== FIN AGREGADO: Salud de Sensores  -->
+
       <!-- Nav Item - Configuración de Alertas -->
       <li class="nav-item">
         <a class="nav-link" href="config_alertas.php">
