@@ -1,0 +1,755 @@
+{
+  "titulo": "Reporte de mutación pendiente — Salud de sensores",
+  "fecha": "2026-11-26",
+  "runner": "Herramienta AST propia (no es mutmut; mutmut no pudo instalarse porque el entorno no tenía red). El script original de esta corrida se perdió; tools/mutacion_ast.py es una reimplementación posterior y no reproduce exactamente estos 47 mutantes.",
+  "alcance": {
+    "modulos": [
+      "src/cargar_variables.py",
+      "src/formula_salud_sensor.py",
+      "src/variables_salud.py"
+    ],
+    "mutantes_generados": 47,
+    "mutantes_por_modulo": {
+      "src/cargar_variables.py": 3,
+      "src/formula_salud_sensor.py": 22,
+      "src/variables_salud.py": 22
+    },
+    "operadores": {
+      "negate_condition": 16,
+      "comparison": 7,
+      "numeric_constant": 10,
+      "arithmetic": 4,
+      "boolean": 4,
+      "builtin_call": 4,
+      "method_call": 2
+    },
+    "criterio": "Mutantes representativos generados por operadores AST: cambios de comparación, aritmética y booleanos; negación de condiciones; constantes numéricas; llamadas a métodos y builtins. Cada mutante se probó contra los tests asociados a su función."
+  },
+  "resultado": {
+    "killed": 47,
+    "survived": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "mutation_score_pct": 100.0
+  },
+  "mutantes": [
+    {
+      "file": "src/cargar_variables.py",
+      "function": "cargar_datos_sensor",
+      "operator": "negate_condition",
+      "original": "sensor.empty",
+      "mutated": "not sensor.empty",
+      "tests": [
+        "test/test_cargar_variables.py"
+      ],
+      "line": 10,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "5 failed, 7 passed in 0.61s",
+      "output": "00:00, ultima 2026-11-21 23:00 y ninguna fecha vacia\"\"\"\n        datos = cargar_datos_sensor(\"S001\")\n>       assert datos[\"fecha\"].min() == pd.Timestamp(\"2026-10-18 00:00\")\n               ^^^^^^^^^^^^^^\nE       TypeError: 'NoneType' object is not subscriptable\n\ntest/test_cargar_variables.py:87: TypeError\n_ TestCargarVariables.test_las_lecturas_de_cada_sensor_son_horarias_y_sin_duplicados _\n\nself = <test_cargar_variables.TestCargarVariables object at 0x7f9da4391a90>\n\n    def test_las_lecturas_de_cada_sensor_son_horarias_y_sin_duplicados(self):\n        \"\"\"Los CSV actuales tienen exactamente una lectura por hora y sensor (840 filas).\n        Entrada: lecturas de los 16 sensores\n        Esperado: 840 filas por sensor, sin fechas repetidas y con 60 minutos entre lecturas consecutivas\"\"\"\n        for sid in cargar_sensores(RUTA_SENSORES)[\"sensor_id\"]:\n>           f = cargar_datos_sensor(sid)[\"fecha\"].sort_values()\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           TypeError: 'NoneType' object is not subscriptable\n\ntest/test_cargar_variables.py:96: TypeError\n=========================== short test summary info ============================\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_cargue_sensor_inexistente - AssertionError: assert Empty DataFrame\\nColumns: [sensor_id, fecha, temperatura, humedad, intervalo_medicion]\\nIndex: [] is None\n +  where Empty DataFrame\\nColumns: [sensor_id, fecha, temperatura, humedad, intervalo_medicion]\\nIndex: [] = cargar_datos_sensor('inexistente')\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_cargue_sensor_existente_solo_trae_sus_lecturas - assert (None is not None)\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_cargue_sensor_existente_trae_columnas_esperadas - AttributeError: 'NoneType' object has no attribute 'columns'\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_las_fechas_se_interpretan_como_mes_dia_anio - TypeError: 'NoneType' object is not subscriptable\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_las_lecturas_de_cada_sensor_son_horarias_y_sin_duplicados - TypeError: 'NoneType' object is not subscriptable\n5 failed, 7 passed in 0.61s\n"
+    },
+    {
+      "file": "src/cargar_variables.py",
+      "function": "cargar_datos_sensor",
+      "operator": "comparison",
+      "original": "sensores['sensor_id'] == id_sensor",
+      "mutated": "sensores['sensor_id'] != id_sensor",
+      "tests": [
+        "test/test_cargar_variables.py"
+      ],
+      "line": 9,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "1 failed, 11 passed in 1.58s",
+      "output": "F...........                                                             [100%]\n=================================== FAILURES ===================================\n______________ TestCargarVariables.test_cargue_sensor_inexistente ______________\n\nself = <test_cargar_variables.TestCargarVariables object at 0x7f10276c3c50>\n\n    def test_cargue_sensor_inexistente(self):\n        \"\"\"Cargar un sensor que no existe devuelve None.\n        Entrada: cargar_datos_sensor(\"inexistente\")\n        Esperado: None (no lanza error)\"\"\"\n>       assert cargar_datos_sensor(\"inexistente\") is None\nE       AssertionError: assert Empty DataFrame\\nColumns: [sensor_id, fecha, temperatura, humedad, intervalo_medicion]\\nIndex: [] is None\nE        +  where Empty DataFrame\\nColumns: [sensor_id, fecha, temperatura, humedad, intervalo_medicion]\\nIndex: [] = cargar_datos_sensor('inexistente')\n\ntest/test_cargar_variables.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_cargue_sensor_inexistente - AssertionError: assert Empty DataFrame\\nColumns: [sensor_id, fecha, temperatura, humedad, intervalo_medicion]\\nIndex: [] is None\n +  where Empty DataFrame\\nColumns: [sensor_id, fecha, temperatura, humedad, intervalo_medicion]\\nIndex: [] = cargar_datos_sensor('inexistente')\n1 failed, 11 passed in 1.58s\n"
+    },
+    {
+      "file": "src/cargar_variables.py",
+      "function": "cargar_datos_sensor",
+      "operator": "comparison",
+      "original": "lecturas['sensor_id'] == id_sensor",
+      "mutated": "lecturas['sensor_id'] != id_sensor",
+      "tests": [
+        "test/test_cargar_variables.py"
+      ],
+      "line": 13,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "2 failed, 10 passed in 0.35s",
+      "output": "TestCargarVariables object at 0x7f2657edda90>\n\n    def test_las_lecturas_de_cada_sensor_son_horarias_y_sin_duplicados(self):\n        \"\"\"Los CSV actuales tienen exactamente una lectura por hora y sensor (840 filas).\n        Entrada: lecturas de los 16 sensores\n        Esperado: 840 filas por sensor, sin fechas repetidas y con 60 minutos entre lecturas consecutivas\"\"\"\n        for sid in cargar_sensores(RUTA_SENSORES)[\"sensor_id\"]:\n            f = cargar_datos_sensor(sid)[\"fecha\"].sort_values()\n>           assert len(f) == 840 and f.is_unique, sid\nE           AssertionError: S001\nE           assert (12600 == 840)\nE            +  where 12600 = len(840     2026-10-18 00:00:00\\n10080   2026-10-18 00:00:00\\n4200    2026-10-18 00:00:00\\n6720    2026-10-18 00:00:00\\n7560  ...1-21 23:00:00\\n9239    2026-11-21 23:00:00\\n13439   2026-11-21 23:00:00\\nName: fecha, Length: 12600, dtype: datetime64[ns])\n\ntest/test_cargar_variables.py:97: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_cargue_sensor_existente_solo_trae_sus_lecturas - AssertionError: assert {'S002', 'S00..., 'S007', ...} == {'S001'}\n  \n  Extra items in the left set:\n  'S009'\n  'S011'\n  'S006'\n  'S002'\n  'S007'\n  'S008'\n  'S015'\n  'S016'\n  'S013'\n  'S010'\n  'S005'\n  'S004'\n  'S014'\n  'S003'\n  'S012'\n  Extra items in the right set:\n  'S001'\n  \n  Full diff:\n    {\n  -     'S001',\n  ?         ^\n  +     'S002',\n  ?         ^\n  +     'S003',\n  +     'S004',\n  +     'S005',\n  +     'S006',\n  +     'S007',\n  +     'S008',\n  +     'S009',\n  +     'S010',\n  +     'S011',\n  +     'S012',\n  +     'S013',\n  +     'S014',\n  +     'S015',\n  +     'S016',\n    }\nFAILED test/test_cargar_variables.py::TestCargarVariables::test_las_lecturas_de_cada_sensor_son_horarias_y_sin_duplicados - AssertionError: S001\nassert (12600 == 840)\n +  where 12600 = len(840     2026-10-18 00:00:00\\n10080   2026-10-18 00:00:00\\n4200    2026-10-18 00:00:00\\n6720    2026-10-18 00:00:00\\n7560  ...1-21 23:00:00\\n9239    2026-11-21 23:00:00\\n13439   2026-11-21 23:00:00\\nName: fecha, Length: 12600, dtype: datetime64[ns])\n2 failed, 10 passed in 0.35s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "validar_pesos",
+      "operator": "comparison",
+      "original": "set(pesos) != set(PESOS_POR_DEFECTO)",
+      "mutated": "set(pesos) == set(PESOS_POR_DEFECTO)",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 39,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "33 failed, 10 passed in 0.63s",
+      "output": " deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_el_limite_exacto_de_tolerancia_se_acepta - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\n33 failed, 10 passed in 0.63s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "validar_pesos",
+      "operator": "comparison",
+      "original": "abs(sum(pesos.values()) - 1) > 1e-09",
+      "mutated": "abs(sum(pesos.values()) - 1) >= 1e-09",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 43,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "1 failed, 42 passed in 0.79s",
+      "output": "==============\n___ TestSaludTodosLosSensores.test_el_limite_exacto_de_tolerancia_se_acepta ____\n\nself = <test_formula_salud_sensor.TestSaludTodosLosSensores object at 0x7f05914f1f40>\n\n    def test_el_limite_exacto_de_tolerancia_se_acepta(self):\n        \"\"\"La comparación de tolerancia es estricta: exactamente 1e-9 se acepta.\n        Entrada: Fraction permite representar exactamente el mismo float 1e-9 usado por la regla.\n        Esperado: los pesos se devuelven sin error.\"\"\"\n        epsilon = Fraction(1e-9)\n        pesos = {\n            \"medidas_imposibles\": Fraction(35, 100) + epsilon,\n            \"saltos_imposibles\": Fraction(20, 100),\n            \"porcentaje_nan\": Fraction(20, 100),\n            \"ruido_std\": Fraction(20, 100),\n            \"edad\": Fraction(5, 100),\n        }\n>       assert validar_pesos(pesos) is pesos\n               ^^^^^^^^^^^^^^^^^^^^\n\ntest/test_formula_salud_sensor.py:377: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npesos = {'edad': Fraction(1, 20), 'medidas_imposibles': Fraction(8462480761480920615235817, 24178516392292583494123520), 'porcentaje_nan': Fraction(1, 5), 'ruido_std': Fraction(1, 5), ...}\n\n    def validar_pesos(pesos):\n        \"\"\"Devuelve los pesos si son validos: mismas claves que PESOS_POR_DEFECTO, no negativos y suman 1.\"\"\"\n        if set(pesos) != set(PESOS_POR_DEFECTO):\n            raise ValueError(f\"Los pesos deben tener exactamente las claves {sorted(PESOS_POR_DEFECTO)}\")\n        if any(v < 0 for v in pesos.values()):\n            raise ValueError(\"Los pesos no pueden ser negativos\")\n        if abs(sum(pesos.values()) - 1) >= 1e-09:\n>           raise ValueError(f\"Los pesos deben sumar 1 (suman {sum(pesos.values())})\")\nE           ValueError: Los pesos deben sumar 1 (suman 4835703283294219977283221/4835703278458516698824704)\n\nsrc/formula_salud_sensor.py:44: ValueError\n=========================== short test summary info ============================\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_el_limite_exacto_de_tolerancia_se_acepta - ValueError: Los pesos deben sumar 1 (suman 4835703283294219977283221/4835703278458516698824704)\n1 failed, 42 passed in 0.79s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "validar_pesos",
+      "operator": "negate_condition",
+      "original": "abs(sum(pesos.values()) - 1) > 1e-09",
+      "mutated": "not abs(sum(pesos.values()) - 1) > 1e-09",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 43,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "31 failed, 8 passed in 0.71s",
+      "output": "todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_pesos_invalidos_detienen_el_calculo - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben sumar 1 (suman 1.0)\n31 failed, 8 passed in 0.71s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "variables_que_mide",
+      "operator": "negate_condition",
+      "original": "tipo_sensor not in VARIABLES_POR_TIPO",
+      "mutated": "not tipo_sensor not in VARIABLES_POR_TIPO",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 50,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "33 failed, 6 passed in 0.72s",
+      "output": "entaje_nan] - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_tipo_desconocido_detiene_el_calculo - KeyError: 'presion'\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: tipo_sensor desconocido: 'hibrido'. Validos: ['hibrido', 'humedad', 'temperatura']\n33 failed, 6 passed in 0.72s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "negate_condition",
+      "original": "datos_sensor is None or len(datos_sensor) == 0",
+      "mutated": "not (datos_sensor is None or len(datos_sensor) == 0)",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 65,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "15 failed, 24 passed in 0.53s",
+      "output": "sert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_medidas_imposibles_bajan_la_salud - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_datos_none_da_cero - AttributeError: 'NoneType' object has no attribute 'sort_values'\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_acepta_una_fila_de_pandas - assert 0.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_sensor_de_humedad_ignora_la_temperatura - assert (0.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_fecha_de_adquisicion_vacia_resta_solo_el_peso_de_la_edad - assert (0.0 == 0 and 0.0 == 95 ± 9.5e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 95 ± 9.5e-05)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_la_fecha_de_adquisicion_puede_ser_texto - assert 0.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_el_numero_de_lecturas_llega_a_cada_componente - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_cada_componente_es_el_promedio_de_su_funcion_sobre_las_variables - AssertionError: medidas_imposibles\nassert 0.0 == 66.66666666666667 ± 6.7e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 66.66666666666667 ± 6.7e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - assert np.float64(0.0) == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - assert np.float64(0.0) == 50 ± 0.1\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 0.1\n15 failed, 24 passed in 0.53s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "__module__",
+      "operator": "numeric_constant",
+      "original": "0.2",
+      "mutated": "0.21",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 25,
+      "index": 3,
+      "status": "KILLED",
+      "summary": "27 failed, 12 passed in 0.75s",
+      "output": "lega_a_cada_componente - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_cada_componente_es_el_promedio_de_su_funcion_sobre_las_variables - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben sumar 1 (suman 1.01)\n27 failed, 12 passed in 0.75s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "__module__",
+      "operator": "numeric_constant",
+      "original": "0.2",
+      "mutated": "0.21",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 26,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "29 failed, 14 passed in 0.62s",
+      "output": "_todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_sensor_usa_30_lecturas_por_defecto - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - ValueError: Los pesos deben sumar 1 (suman 1.01)\n29 failed, 14 passed in 0.62s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "__module__",
+      "operator": "numeric_constant",
+      "original": "0.05",
+      "mutated": "0.06",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 27,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "29 failed, 14 passed in 1.19s",
+      "output": "_todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_sensor_usa_30_lecturas_por_defecto - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - ValueError: Los pesos deben sumar 1 (suman 1.01)\n29 failed, 14 passed in 1.19s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "numeric_constant",
+      "original": "30",
+      "mutated": "31",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 55,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "1 failed, 42 passed in 1.57s",
+      "output": "..............................F............                              [100%]\n=================================== FAILURES ===================================\n________ TestSaludSensor.test_salud_sensor_usa_30_lecturas_por_defecto _________\n\nself = <test_formula_salud_sensor.TestSaludSensor object at 0x7fa0c8a718d0>\ncrear_df = <function crear_df.<locals>._crear at 0x7fa0c89ec040>\n\n    def test_salud_sensor_usa_30_lecturas_por_defecto(self, crear_df):\n        \"\"\"El cálculo individual usa una ventana predeterminada de 30.\n        Entrada: 31 lecturas; la más antigua es imposible y las 30 recientes son sanas.\n        Esperado: el componente de medidas imposibles vale 100.\"\"\"\n        df = crear_df([85.0] + [20.0] * 30, humedades=[70.0] * 31)\n        info = {\"tipo_sensor\": \"temperatura\", \"fecha_adquisicion\": pd.Timestamp(\"2026-11-23 08:00\")}\n        resultado = salud_sensor(df, info)\n>       assert resultado[\"componentes\"][\"medidas_imposibles\"] == 100.0\nE       assert 67.74193548387098 == 100.0\n\ntest/test_formula_salud_sensor.py:272: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_sensor_usa_30_lecturas_por_defecto - assert 67.74193548387098 == 100.0\n1 failed, 42 passed in 1.57s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_todos_los_sensores",
+      "operator": "numeric_constant",
+      "original": "30",
+      "mutated": "31",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 82,
+      "index": 3,
+      "status": "KILLED",
+      "summary": "1 failed, 42 passed in 1.03s",
+      "output": "..........................................F                              [100%]\n=================================== FAILURES ===================================\n____ TestSaludTodosLosSensores.test_salud_todos_usa_30_lecturas_por_defecto ____\n\nself = <test_formula_salud_sensor.TestSaludTodosLosSensores object at 0x7f5c38f6e190>\ncrear_df = <function crear_df.<locals>._crear at 0x7f5c38ed0900>\n\n    def test_salud_todos_usa_30_lecturas_por_defecto(self, crear_df):\n        \"\"\"La tabla de todos los sensores también usa N=30 por defecto.\n        Entrada: un sensor con 31 lecturas; solo la más antigua es imposible.\n        Esperado: salud 100 porque la lectura dañada queda fuera de la ventana.\"\"\"\n        df = crear_df([85.0] + [20.0] * 30, humedades=[70.0] * 31, sensor_id=\"S001\")\n        sensores = pd.DataFrame([{\n            \"sensor_id\": \"S001\",\n            \"tipo_sensor\": \"temperatura\",\n            \"fecha_adquisicion\": pd.Timestamp(\"2026-11-23 08:00\"),\n        }])\n        tabla = salud_todos_los_sensores(df, sensores)\n>       assert tabla.loc[0, \"medidas_imposibles\"] == 100.0\nE       assert np.float64(67.74193548387098) == 100.0\n\ntest/test_formula_salud_sensor.py:391: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - assert np.float64(67.74193548387098) == 100.0\n1 failed, 42 passed in 1.03s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "validar_pesos",
+      "operator": "arithmetic",
+      "original": "sum(pesos.values()) - 1",
+      "mutated": "sum(pesos.values()) + 1",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 43,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "32 failed, 11 passed in 0.54s",
+      "output": "::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_sensor_usa_30_lecturas_por_defecto - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben sumar 1 (suman 1.0)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_el_limite_exacto_de_tolerancia_se_acepta - ValueError: Los pesos deben sumar 1 (suman 4835703283294219977283221/4835703278458516698824704)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - ValueError: Los pesos deben sumar 1 (suman 1.0)\n32 failed, 11 passed in 0.54s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "arithmetic",
+      "original": "componentes[k] * pesos[k]",
+      "mutated": "componentes[k] / pesos[k]",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 78,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "18 failed, 25 passed in 0.87s",
+      "output": "sert 3785.7142857142853 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 3785.7142857142853\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_sensor_de_humedad_ignora_la_temperatura - assert (3785.7142857142853 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 3785.7142857142853\n  Expected: 100 ± 1.0e-04)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_fecha_de_adquisicion_vacia_resta_solo_el_peso_de_la_edad - assert (0.0 == 0 and 1785.7142857142856 == 95 ± 9.5e-05\n  \n  comparison failed\n  Obtained: 1785.7142857142856\n  Expected: 95 ± 9.5e-05)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_la_fecha_de_adquisicion_puede_ser_texto - assert 3785.7142857142853 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 3785.7142857142853\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - ZeroDivisionError: float division by zero\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - ZeroDivisionError: float division by zero\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ZeroDivisionError: float division by zero\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ZeroDivisionError: float division by zero\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ZeroDivisionError: float division by zero\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - assert np.float64(3785.7142857142853) == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 3785.7142857142853\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - ZeroDivisionError: float division by zero\n18 failed, 25 passed in 0.87s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "boolean",
+      "original": "datos_sensor is None or len(datos_sensor) == 0",
+      "mutated": "datos_sensor is None and len(datos_sensor) == 0",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 65,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "1 failed, 42 passed in 0.75s",
+      "output": "..............F............................                              [100%]\n=================================== FAILURES ===================================\n___________________ TestSaludSensor.test_datos_none_da_cero ____________________\n\nself = <test_formula_salud_sensor.TestSaludSensor object at 0x7f0ea4ee5350>\n\n    def test_datos_none_da_cero(self):\n        \"\"\"cargar_datos_sensor devuelve None para un sensor inexistente; la formula no debe romperse.\n        Entrada: datos_sensor=None\n        Esperado: salud 0\"\"\"\n>       assert salud_sensor(None, HIBRIDO)[\"salud\"] == 0\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest/test_formula_salud_sensor.py:147: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ndatos_sensor = None\ninfo_sensor = {'fecha_adquisicion': Timestamp('2026-11-23 08:00:00'), 'tipo_sensor': 'hibrido'}\npesos = {'edad': 0.05, 'medidas_imposibles': 0.35, 'porcentaje_nan': 0.2, 'ruido_std': 0.2, ...}\nlecturas = 30\n\n    def salud_sensor(datos_sensor, info_sensor, pesos=None, lecturas: int = 30):\n        \"\"\"Salud (0-100) de un sensor.\n    \n        datos_sensor: lecturas del sensor (fecha, temperatura, humedad).\n        info_sensor: fila/dict con tipo_sensor y fecha_adquisicion (una fila de sensores.csv).\n        Devuelve {\"salud\": float, \"componentes\": {nombre: 0-100}, \"variables\": (...)}.\n        Sin lecturas, todo vale 0 (no hay evidencia de que el sensor funcione).\n        \"\"\"\n        pesos = validar_pesos(pesos or PESOS_POR_DEFECTO)\n        variables = variables_que_mide(info_sensor[\"tipo_sensor\"])\n>       if datos_sensor is None and len(datos_sensor) == 0:\n                                    ^^^^^^^^^^^^^^^^^\nE       TypeError: object of type 'NoneType' has no len()\n\nsrc/formula_salud_sensor.py:65: TypeError\n=========================== short test summary info ============================\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_datos_none_da_cero - TypeError: object of type 'NoneType' has no len()\n1 failed, 42 passed in 0.75s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "boolean",
+      "original": "pesos or PESOS_POR_DEFECTO",
+      "mutated": "pesos and PESOS_POR_DEFECTO",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 63,
+      "index": 3,
+      "status": "KILLED",
+      "summary": "33 failed, 10 passed in 0.50s",
+      "output": "not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_sensor_usa_30_lecturas_por_defecto - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - assert np.float64(97.5) == 50 ± 0.1\n  \n  comparison failed\n  Obtained: 97.5\n  Expected: 50 ± 0.1\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_pesos_invalidos_detienen_el_calculo - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_tipo_desconocido_detiene_el_calculo - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - TypeError: 'NoneType' object is not iterable\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - TypeError: 'NoneType' object is not iterable\n33 failed, 10 passed in 0.50s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "validar_pesos",
+      "operator": "negate_condition",
+      "original": "set(pesos) != set(PESOS_POR_DEFECTO)",
+      "mutated": "not set(pesos) != set(PESOS_POR_DEFECTO)",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 39,
+      "index": 4,
+      "status": "KILLED",
+      "summary": "33 failed, 10 passed in 0.50s",
+      "output": " deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_el_limite_exacto_de_tolerancia_se_acepta - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - ValueError: Los pesos deben tener exactamente las claves ['edad', 'medidas_imposibles', 'porcentaje_nan', 'ruido_std', 'saltos_imposibles']\n33 failed, 10 passed in 0.50s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "validar_pesos",
+      "operator": "negate_condition",
+      "original": "any((v < 0 for v in pesos.values()))",
+      "mutated": "not any((v < 0 for v in pesos.values()))",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 41,
+      "index": 5,
+      "status": "KILLED",
+      "summary": "33 failed, 10 passed in 0.55s",
+      "output": "en ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_sensor_usa_30_lecturas_por_defecto - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_el_limite_exacto_de_tolerancia_se_acepta - ValueError: Los pesos no pueden ser negativos\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - ValueError: Los pesos no pueden ser negativos\n33 failed, 10 passed in 0.55s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "validar_pesos",
+      "operator": "numeric_constant",
+      "original": "1e-09",
+      "mutated": "0.01",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 43,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "1 failed, 42 passed in 0.78s",
+      "output": "........................................F..                              [100%]\n=================================== FAILURES ===================================\n_ TestSaludTodosLosSensores.test_pesos_con_desvio_superior_a_la_tolerancia_se_rechazan _\n\nself = <test_formula_salud_sensor.TestSaludTodosLosSensores object at 0x7fb4df94d8b0>\n\n    def test_pesos_con_desvio_superior_a_la_tolerancia_se_rechazan(self):\n        \"\"\"La tolerancia de suma no debe aceptar errores de 0.001.\n        Entrada: pesos con suma 1.001.\n        Esperado: ValueError, pues el margen permitido es 1e-9.\"\"\"\n        pesos = {**PESOS_POR_DEFECTO, \"edad\": 0.051}\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntest/test_formula_salud_sensor.py:362: Failed\n=========================== short test summary info ============================\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_pesos_con_desvio_superior_a_la_tolerancia_se_rechazan - Failed: DID NOT RAISE <class 'ValueError'>\n1 failed, 42 passed in 0.78s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "comparison",
+      "original": "datos_sensor is None",
+      "mutated": "datos_sensor is not None",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 65,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "17 failed, 26 passed in 0.34s",
+      "output": "ected: 50 ± 5.0e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_datos_none_da_cero - TypeError: object of type 'NoneType' has no len()\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_acepta_una_fila_de_pandas - assert 0.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_sensor_de_humedad_ignora_la_temperatura - assert (0.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_fecha_de_adquisicion_vacia_resta_solo_el_peso_de_la_edad - assert (0.0 == 0 and 0.0 == 95 ± 9.5e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 95 ± 9.5e-05)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_la_fecha_de_adquisicion_puede_ser_texto - assert 0.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_el_numero_de_lecturas_llega_a_cada_componente - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_cada_componente_es_el_promedio_de_su_funcion_sobre_las_variables - AssertionError: medidas_imposibles\nassert 0.0 == 66.66666666666667 ± 6.7e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 66.66666666666667 ± 6.7e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_sensor_usa_30_lecturas_por_defecto - assert 0.0 == 100.0\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - assert np.float64(0.0) == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_los_pesos_y_el_numero_de_lecturas_llegan_a_cada_sensor - assert np.float64(0.0) == 50 ± 0.1\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 0.1\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_salud_todos_usa_30_lecturas_por_defecto - assert np.float64(0.0) == 100.0\n17 failed, 26 passed in 0.34s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "__module__",
+      "operator": "numeric_constant",
+      "original": "0.35",
+      "mutated": "0.36",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 23,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "27 failed, 12 passed in 0.94s",
+      "output": "lega_a_cada_componente - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_cada_componente_es_el_promedio_de_su_funcion_sobre_las_variables - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben sumar 1 (suman 1.01)\n27 failed, 12 passed in 0.94s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "__module__",
+      "operator": "numeric_constant",
+      "original": "0.2",
+      "mutated": "0.21",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 24,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "27 failed, 12 passed in 0.90s",
+      "output": "lega_a_cada_componente - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_cada_componente_es_el_promedio_de_su_funcion_sobre_las_variables - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_los_datos_pueden_llegar_desordenados - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_un_sensor_del_catalogo_sin_lecturas_sale_en_cero - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_las_lecturas_de_sensores_no_catalogados_se_ignoran - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_conserva_el_orden_del_catalogo - ValueError: Los pesos deben sumar 1 (suman 1.01)\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_no_modifica_los_dataframes - ValueError: Los pesos deben sumar 1 (suman 1.01)\n27 failed, 12 passed in 0.90s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "builtin_call",
+      "original": "sum((componentes[k] * pesos[k] for k in pesos))",
+      "mutated": "max((componentes[k] * pesos[k] for k in pesos))",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 78,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "8 failed, 31 passed in 1.28s",
+      "output": "    tabla = salud_todos_los_sensores(lecturas, sensores)\n        assert list(tabla[\"sensor_id\"]) == [\"S001\", \"S002\"]\n        assert {\"salud\", *PESOS_POR_DEFECTO} <= set(tabla.columns)\n>       assert tabla.loc[0, \"salud\"] == pytest.approx(100)\nE       assert np.float64(35.0) == 100 ± 1.0e-04\nE         \nE         comparison failed\nE         Obtained: 35.0\nE         Expected: 100 ± 1.0e-04\n\ntest/test_formula_salud_sensor.py:277: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_sensor_sano_y_nuevo_da_100 - assert 35.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_es_el_promedio_ponderado_de_los_componentes - assert 35.0 == 97.5 ± 0.1\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 97.5 ± 0.1\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_sensor_de_temperatura_no_se_castiga_por_no_medir_humedad - assert 35.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_acepta_una_fila_de_pandas - assert 35.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_sensor_de_humedad_ignora_la_temperatura - assert (35.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 100 ± 1.0e-04)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_fecha_de_adquisicion_vacia_resta_solo_el_peso_de_la_edad - assert (0.0 == 0 and 35.0 == 95 ± 9.5e-05\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 95 ± 9.5e-05)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_la_fecha_de_adquisicion_puede_ser_texto - assert 35.0 == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 100 ± 1.0e-04\nFAILED test/test_formula_salud_sensor.py::TestSaludTodosLosSensores::test_devuelve_una_fila_por_sensor - assert np.float64(35.0) == 100 ± 1.0e-04\n  \n  comparison failed\n  Obtained: 35.0\n  Expected: 100 ± 1.0e-04\n8 failed, 31 passed in 1.28s\n"
+    },
+    {
+      "file": "src/formula_salud_sensor.py",
+      "function": "salud_sensor",
+      "operator": "builtin_call",
+      "original": "float(salud)",
+      "mutated": "int(salud)",
+      "tests": [
+        "test/test_formula_salud_sensor.py"
+      ],
+      "line": 79,
+      "index": 3,
+      "status": "KILLED",
+      "summary": "8 failed, 31 passed in 0.73s",
+      "output": ", info, pesos)[\"salud\"] == pytest.approx(componentes[componente])\nE       assert 80 == 80.01095290251916 ± 8.0e-05\nE         \nE         comparison failed\nE         Obtained: 80\nE         Expected: 80.01095290251916 ± 8.0e-05\n\ntest/test_formula_salud_sensor.py:253: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_es_el_promedio_ponderado_de_los_componentes - assert 97 == 97.5 ± 0.1\n  \n  comparison failed\n  Obtained: 97\n  Expected: 97.5 ± 0.1\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_salud_siempre_entre_0_y_100 - assert (False)\n +  where False = isinstance(25, float)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_devuelve_la_estructura_acordada - assert (False)\n +  where False = isinstance(100, float)\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[medidas_imposibles] - assert 66 == 66.66666666666667 ± 6.7e-05\n  \n  comparison failed\n  Obtained: 66\n  Expected: 66.66666666666667 ± 6.7e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[saltos_imposibles] - assert 82 == 82.14285714285714 ± 8.2e-05\n  \n  comparison failed\n  Obtained: 82\n  Expected: 82.14285714285714 ± 8.2e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[porcentaje_nan] - assert 94 == 94.44444444444444 ± 9.4e-05\n  \n  comparison failed\n  Obtained: 94\n  Expected: 94.44444444444444 ± 9.4e-05\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[ruido_std] - assert 0 == 0.001189074781077215 ± 1.2e-09\n  \n  comparison failed\n  Obtained: 0\n  Expected: 0.001189074781077215 ± 1.2e-09\nFAILED test/test_formula_salud_sensor.py::TestSaludSensor::test_con_todo_el_peso_en_un_componente_la_salud_es_ese_componente[edad] - assert 80 == 80.01095290251916 ± 8.0e-05\n  \n  comparison failed\n  Obtained: 80\n  Expected: 80.01095290251916 ± 8.0e-05\n8 failed, 31 passed in 0.73s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "datos_ultimos_lecturas",
+      "operator": "comparison",
+      "original": "lecturas < 0",
+      "mutated": "lecturas <= 0",
+      "tests": [
+        "test/test_datos_ultimas_lecturas.py"
+      ],
+      "line": 46,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "1 failed, 6 passed in 0.19s",
+      "output": "...F...                                                                  [100%]\n=================================== FAILURES ===================================\n_____________ TestDatosUltimasLecturas.test_n_cero_devuelve_vacio ______________\n\nself = <test_datos_ultimas_lecturas.TestDatosUltimasLecturas object at 0x7fdee65356e0>\ncrear_df = <function crear_df.<locals>._crear at 0x7fdee6307420>\n\n    def test_n_cero_devuelve_vacio(self, crear_df):\n        \"\"\"Pedir 0 lecturas devuelve un DataFrame vacio.\n        Entrada: 10 lecturas, n=0\n        Esperado: 0 filas\"\"\"\n>       assert len(datos_ultimos_lecturas(0, crear_df([20.0] * 10))) == 0\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest/test_datos_ultimas_lecturas.py:36: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nlecturas = 0\ndataframe =   sensor_id               fecha  temperatura  humedad\n0      S001 2026-11-23 08:00:00         20.0     70.0\n1      S00....0     70.0\n8      S001 2026-11-23 09:20:00         20.0     70.0\n9      S001 2026-11-23 09:30:00         20.0     70.0\n\n    def datos_ultimos_lecturas(lecturas: int, dataframe):\n        if lecturas <= 0:\n>           raise ValueError(f\"lecturas no puede ser negativo (recibido {lecturas}); tail(-n) devolveria todo menos las primeras n filas\")  # CORRECCION: antes un n negativo devolvia datos equivocados sin avisar\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           ValueError: lecturas no puede ser negativo (recibido 0); tail(-n) devolveria todo menos las primeras n filas\n\nsrc/variables_salud.py:47: ValueError\n=========================== short test summary info ============================\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_n_cero_devuelve_vacio - ValueError: lecturas no puede ser negativo (recibido 0); tail(-n) devolveria todo menos las primeras n filas\n1 failed, 6 passed in 0.19s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_medidas_imposibles",
+      "operator": "comparison",
+      "original": "limite_inferior > limite_superior",
+      "mutated": "limite_inferior >= limite_superior",
+      "tests": [
+        "test/test_medidas_imposibles.py"
+      ],
+      "line": 53,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "1 failed, 20 passed in 0.42s",
+      "output": "................F....                                                    [100%]\n=================================== FAILURES ===================================\n______ TestMedidasImposibles.test_limites_iguales_solo_aceptan_ese_valor _______\n\nself = <test_medidas_imposibles.TestMedidasImposibles object at 0x7f26945eba10>\ncrear_df = <function crear_df.<locals>._crear at 0x7f2694320f40>\n\n    def test_limites_iguales_solo_aceptan_ese_valor(self, crear_df):\n        \"\"\"Con limite inferior = superior solo es valido ese valor exacto.\n        Entrada: limites (20, 20) y 10 lecturas de 20.0\n        Esperado: 100\"\"\"\n>       assert puntaje_medidas_imposibles(crear_df([20.0] * 10), 20, 20, \"temperatura\") == 100\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest/test_medidas_imposibles.py:130: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ndatos_sensor =   sensor_id               fecha  temperatura  humedad\n0      S001 2026-11-23 08:00:00         20.0     70.0\n1      S00....0     70.0\n8      S001 2026-11-23 09:20:00         20.0     70.0\n9      S001 2026-11-23 09:30:00         20.0     70.0\nlimite_inferior = 20, limite_superior = 20, medida = 'temperatura'\nlecturas = 30\n\n    def puntaje_medidas_imposibles(datos_sensor, limite_inferior, limite_superior, medida: str, lecturas: int = 30):\n        if limite_inferior >= limite_superior:\n>           raise ValueError(f\"limite_inferior ({limite_inferior}) no puede ser mayor que limite_superior ({limite_superior})\")  # CORRECCION: limites invertidos marcaban todo como imposible sin avisar\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           ValueError: limite_inferior (20) no puede ser mayor que limite_superior (20)\n\nsrc/variables_salud.py:54: ValueError\n=========================== short test summary info ============================\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_limites_iguales_solo_aceptan_ese_valor - ValueError: limite_inferior (20) no puede ser mayor que limite_superior (20)\n1 failed, 20 passed in 0.42s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_medidas_imposibles",
+      "operator": "arithmetic",
+      "original": "medidas_imposibles.shape[0] / medidas_ultimos_n_dias.shape[0]",
+      "mutated": "medidas_imposibles.shape[0] * medidas_ultimos_n_dias.shape[0]",
+      "tests": [
+        "test/test_medidas_imposibles.py"
+      ],
+      "line": 60,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "3 failed, 18 passed in 0.42s",
+      "output": "(los castiga el puntaje de vacios).\n        Entrada: 20 lecturas: 1 imposible (85 C), 9 vacias y 10 validas\n        Esperado: error 1/20 = 5 % -> puntaje 50\"\"\"\n        temps = [85.0] + [nan] * 9 + [20.0] * 10\n>       assert puntaje_medidas_imposibles(crear_df(temps), 0, 27, \"temperatura\") == pytest.approx(50)\nE       assert 0.0 == 50 ± 5.0e-05\nE         \nE         comparison failed\nE         Obtained: 0.0\nE         Expected: 50 ± 5.0e-05\n\ntest/test_medidas_imposibles.py:144: AssertionError\n___ TestMedidasImposibles.test_con_n_personalizado_solo_cuenta_esas_lecturas ___\n\nself = <test_medidas_imposibles.TestMedidasImposibles object at 0x7f96b6403d90>\ncrear_df = <function crear_df.<locals>._crear at 0x7f96b60daac0>\n\n    def test_con_n_personalizado_solo_cuenta_esas_lecturas(self, crear_df):\n        \"\"\"El parametro lecturas define el tamano de la ventana.\n        Entrada: 20 lecturas con la penultima en 85 C; lecturas = 2 y lecturas = 20\n        Esperado: 0 con lecturas = 2 (1 de 2 = 50 %) y 50 con lecturas = 20 (1 de 20 = 5 %)\"\"\"\n        temps = [20.0] * 18 + [85.0, 20.0]\n        df = crear_df(temps)\n        assert puntaje_medidas_imposibles(df, 0, 27, \"temperatura\", lecturas=2) == 0\n>       assert puntaje_medidas_imposibles(df, 0, 27, \"temperatura\", lecturas=20) == pytest.approx(50)\nE       assert 0.0 == 50 ± 5.0e-05\nE         \nE         comparison failed\nE         Obtained: 0.0\nE         Expected: 50 ± 5.0e-05\n\ntest/test_medidas_imposibles.py:153: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_error_intermedio_da_puntaje_proporcional - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_los_nan_cuentan_en_el_denominador - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_con_n_personalizado_solo_cuenta_esas_lecturas - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\n3 failed, 18 passed in 0.42s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "intervalo_real_minutos",
+      "operator": "arithmetic",
+      "original": "fechas.diff().dt.total_seconds().dropna() / 60",
+      "mutated": "fechas.diff().dt.total_seconds().dropna() * 60",
+      "tests": [
+        "test/test_saltos_imposibles.py"
+      ],
+      "line": 69,
+      "index": 3,
+      "status": "KILLED",
+      "summary": "1 failed, 29 passed in 0.71s",
+      "output": "...........................F..                                           [100%]\n=================================== FAILURES ===================================\n_ TestSaltosImposibles.test_el_intervalo_inferido_es_la_mediana_de_las_ultimas_n _\n\nself = <test_saltos_imposibles.TestSaltosImposibles object at 0x7f368e9cecb0>\ncrear_df = <function crear_df.<locals>._crear at 0x7f369643d6c0>\n\n    def test_el_intervalo_inferido_es_la_mediana_de_las_ultimas_n(self, crear_df):\n        \"\"\"intervalo_real_minutos usa la mediana, asi un par de huecos no cambian el intervalo tipico.\n        Entrada: 10 lecturas cada 10 minutos con una pausa de 2 horas en medio\n        Esperado: 10.0 minutos\"\"\"\n        df = crear_df([20.0] * 10)\n        df.loc[5:, \"fecha\"] = df.loc[5:, \"fecha\"] + pd.Timedelta(hours=2)\n>       assert intervalo_real_minutos(df) == 10.0\nE       assert 36000.0 == 10.0\nE        +  where 36000.0 = intervalo_real_minutos(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 11:20:00         20.0     70.0\\n9      S001 2026-11-23 11:30:00         20.0     70.0)\n\ntest/test_saltos_imposibles.py:211: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_el_intervalo_inferido_es_la_mediana_de_las_ultimas_n - assert 36000.0 == 10.0\n +  where 36000.0 = intervalo_real_minutos(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 11:20:00         20.0     70.0\\n9      S001 2026-11-23 11:30:00         20.0     70.0)\n1 failed, 29 passed in 0.71s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_saltos_imposibles",
+      "operator": "boolean",
+      "original": "intervalo_tiempo is not None and intervalo_tiempo <= 0",
+      "mutated": "intervalo_tiempo is not None or intervalo_tiempo <= 0",
+      "tests": [
+        "test/test_saltos_imposibles.py"
+      ],
+      "line": 76,
+      "index": 4,
+      "status": "KILLED",
+      "summary": "26 failed, 4 passed in 1.40s",
+      "output": "etween instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_inferido_detecta_salto_imposible - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_explicito_tiene_prioridad_sobre_el_inferido - ValueError: intervalo_tiempo debe ser positivo (recibido 10)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_datos_horarios_con_intervalo_correcto_son_evaluables - ValueError: intervalo_tiempo debe ser positivo (recibido 60)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_solo_evalua_las_ultimas_n_lecturas - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_datos_desordenados_se_ordenan_por_fecha - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_no_modifica_el_dataframe_original - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_devuelve_float_entre_0_y_100 - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_medida_desconocida_lanza_keyerror - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_sin_columna_fecha_lanza_keyerror - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_fechas_con_zona_horaria_funcionan - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_infinitos_no_producen_advertencias - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_la_humedad_admite_hasta_6_por_ciento_por_minuto - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\n26 failed, 4 passed in 1.40s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_edad_sensor",
+      "operator": "boolean",
+      "original": "pd.isna(fecha_adquisicion) or pd.isna(ultima_medicion)",
+      "mutated": "pd.isna(fecha_adquisicion) and pd.isna(ultima_medicion)",
+      "tests": [
+        "test/test_edad_sensor.py"
+      ],
+      "line": 110,
+      "index": 5,
+      "status": "KILLED",
+      "summary": "1 failed, 13 passed in 0.30s",
+      "output": ".........F....                                                           [100%]\n=================================== FAILURES ===================================\n___________________ TestEdadSensor.test_fecha_vacia_da_cero ____________________\n\nself = <test_edad_sensor.TestEdadSensor object at 0x7ff9666a54f0>\n\n    def test_fecha_vacia_da_cero(self):\n        \"\"\"Sin fecha de adquisicion o de medicion no hay edad calculable.\n        Entrada: fecha_adquisicion = NaT, y luego ultima_medicion = NaT\n        Esperado: 0 en ambos casos (antes devolvia NaN)\"\"\"\n>       assert puntaje_edad_sensor(pd.NaT, ADQUISICION) == 0\nE       AssertionError: assert nan == 0\nE        +  where nan = puntaje_edad_sensor(NaT, Timestamp('2024-03-15 00:00:00'))\nE        +    where NaT = pd.NaT\n\ntest/test_edad_sensor.py:78: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_fecha_vacia_da_cero - AssertionError: assert nan == 0\n +  where nan = puntaje_edad_sensor(NaT, Timestamp('2024-03-15 00:00:00'))\n +    where NaT = pd.NaT\n1 failed, 13 passed in 0.30s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "datos_ultimos_lecturas",
+      "operator": "negate_condition",
+      "original": "lecturas < 0",
+      "mutated": "not lecturas < 0",
+      "tests": [
+        "test/test_datos_ultimas_lecturas.py"
+      ],
+      "line": 46,
+      "index": 6,
+      "status": "KILLED",
+      "summary": "7 failed in 0.25s",
+      "output": "olumns: [sensor_id, fecha, temperatura, humedad]\nIndex: []\n\n    def datos_ultimos_lecturas(lecturas: int, dataframe):\n        if not lecturas < 0:\n>           raise ValueError(f\"lecturas no puede ser negativo (recibido {lecturas}); tail(-n) devolveria todo menos las primeras n filas\")  # CORRECCION: antes un n negativo devolvia datos equivocados sin avisar\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           ValueError: lecturas no puede ser negativo (recibido 30); tail(-n) devolveria todo menos las primeras n filas\n\nsrc/variables_salud.py:47: ValueError\n=========================== short test summary info ============================\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_devuelve_las_n_mas_recientes - ValueError: lecturas no puede ser negativo (recibido 3); tail(-n) devolveria todo menos las primeras n filas\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_ordena_por_fecha_ascendente - ValueError: lecturas no puede ser negativo (recibido 10); tail(-n) devolveria todo menos las primeras n filas\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_n_mayor_que_las_filas_devuelve_todo - ValueError: lecturas no puede ser negativo (recibido 50); tail(-n) devolveria todo menos las primeras n filas\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_n_cero_devuelve_vacio - ValueError: lecturas no puede ser negativo (recibido 0); tail(-n) devolveria todo menos las primeras n filas\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_no_modifica_el_dataframe_original - ValueError: lecturas no puede ser negativo (recibido 3); tail(-n) devolveria todo menos las primeras n filas\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_n_negativo_lanza_error - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_dataframe_vacio_devuelve_vacio - ValueError: lecturas no puede ser negativo (recibido 30); tail(-n) devolveria todo menos las primeras n filas\n7 failed in 0.25s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_medidas_imposibles",
+      "operator": "negate_condition",
+      "original": "limite_inferior > limite_superior",
+      "mutated": "not limite_inferior > limite_superior",
+      "tests": [
+        "test/test_medidas_imposibles.py"
+      ],
+      "line": 53,
+      "index": 7,
+      "status": "KILLED",
+      "summary": "21 failed in 0.45s",
+      "output": "27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_solo_evalua_las_ultimas_n_lecturas - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_el_porcentaje_se_calcula_sobre_las_ultimas_n_no_sobre_todo_el_historial - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_devuelve_escala_0_a_100 - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_dataframe_vacio_da_cero_sin_error - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_funciona_sin_columna_sensor_id - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_medida_inexistente_lanza_keyerror - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_limites_invertidos_lanzan_error - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_limites_iguales_solo_aceptan_ese_valor - ValueError: limite_inferior (20) no puede ser mayor que limite_superior (20)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_infinito_cuenta_como_imposible - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_los_nan_cuentan_en_el_denominador - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_con_n_personalizado_solo_cuenta_esas_lecturas - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_los_limites_por_defecto_son_0_a_27_y_0_a_100 - ValueError: limite_inferior (0) no puede ser mayor que limite_superior (27)\n21 failed in 0.45s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_saltos_imposibles",
+      "operator": "negate_condition",
+      "original": "intervalo_tiempo is not None and intervalo_tiempo <= 0",
+      "mutated": "not (intervalo_tiempo is not None and intervalo_tiempo <= 0)",
+      "tests": [
+        "test/test_saltos_imposibles.py"
+      ],
+      "line": 76,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "28 failed, 2 passed in 1.10s",
+      "output": " None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_explicito_tiene_prioridad_sobre_el_inferido - ValueError: intervalo_tiempo debe ser positivo (recibido 10)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_datos_horarios_con_intervalo_correcto_son_evaluables - ValueError: intervalo_tiempo debe ser positivo (recibido 60)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_solo_evalua_las_ultimas_n_lecturas - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_datos_desordenados_se_ordenan_por_fecha - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_no_modifica_el_dataframe_original - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_devuelve_float_entre_0_y_100 - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_medida_desconocida_lanza_keyerror - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_sin_columna_fecha_lanza_keyerror - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_no_positivo_lanza_error[0] - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_no_positivo_lanza_error[-10] - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_fechas_con_zona_horaria_funcionan - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_infinitos_no_producen_advertencias - ValueError: intervalo_tiempo debe ser positivo (recibido None)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_la_humedad_admite_hasta_6_por_ciento_por_minuto - ValueError: intervalo_tiempo debe ser positivo (recibido None)\n28 failed, 2 passed in 1.10s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_saltos_imposibles",
+      "operator": "negate_condition",
+      "original": "intervalo_tiempo is None",
+      "mutated": "not intervalo_tiempo is None",
+      "tests": [
+        "test/test_saltos_imposibles.py"
+      ],
+      "line": 78,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "25 failed, 5 passed in 1.62s",
+      "output": "posibles.py::TestSaltosImposibles::test_intervalo_inferido_detecta_salto_imposible - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_explicito_tiene_prioridad_sobre_el_inferido - AssertionError: assert 100.0 == 0\n +  where 100.0 = puntaje_saltos_imposibles(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0\\n1      S00....2     70.0\\n3      S001 2026-11-23 11:00:00         20.3     70.0\\n4      S001 2026-11-23 12:00:00         20.4     70.0, 'temperatura', intervalo_tiempo=10)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_solo_evalua_las_ultimas_n_lecturas - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_datos_desordenados_se_ordenan_por_fecha - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_no_modifica_el_dataframe_original - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_devuelve_float_entre_0_y_100 - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_medida_desconocida_lanza_keyerror - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_sin_columna_fecha_lanza_keyerror - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_fechas_con_zona_horaria_funcionan - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_infinitos_no_producen_advertencias - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_la_humedad_admite_hasta_6_por_ciento_por_minuto - TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'\n25 failed, 5 passed in 1.62s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_saltos_imposibles",
+      "operator": "negate_condition",
+      "original": "total_medidos == 0",
+      "mutated": "not total_medidos == 0",
+      "tests": [
+        "test/test_saltos_imposibles.py"
+      ],
+      "line": 93,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "15 failed, 15 passed in 1.97s",
+      "output": "ura', intervalo_tiempo=60)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_solo_evalua_las_ultimas_n_lecturas - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_saltos_imposibles(   sensor_id               fecha  temperatura  humedad\\n0       S001 2026-11-23 08:00:00         20.0     70.0\\n1       ...     70.0\\n38      S001 2026-11-23 14:20:00         20.0     70.0\\n39      S001 2026-11-23 14:30:00         20.0     70.0, 'temperatura', lecturas=30)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_datos_desordenados_se_ordenan_por_fecha - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_saltos_imposibles(  sensor_id               fecha  temperatura  humedad\\n5      S001 2026-11-23 08:50:00         20.2     70.0\\n4      S00....0     70.0\\n3      S001 2026-11-23 08:30:00         20.1     70.0\\n8      S001 2026-11-23 09:20:00         20.1     70.0, 'temperatura')\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_fechas_con_zona_horaria_funcionan - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_saltos_imposibles(  sensor_id                     fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00-05:00         20.0     70....8      S001 2026-11-23 09:20:00-05:00         20.8     70.0\\n9      S001 2026-11-23 09:30:00-05:00         20.9     70.0, 'temperatura')\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_la_humedad_admite_hasta_6_por_ciento_por_minuto - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_saltos_imposibles(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0       20\\n1      S00....0       75\\n3      S001 2026-11-23 08:30:00         20.0       75\\n4      S001 2026-11-23 08:40:00         20.0       75, 'humedad')\n +    where   sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0       20\\n1      S00....0       75\\n3      S001 2026-11-23 08:30:00         20.0       75\\n4      S001 2026-11-23 08:40:00         20.0       75 = <function crear_df.<locals>._crear at 0x7f81ada29440>(([20.0] * 5), humedades=[20, 75, 75, 75, 75])\n15 failed, 15 passed in 1.97s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_porcentaje_NaN",
+      "operator": "negate_condition",
+      "original": "datos_sensor.shape[0] == 0",
+      "mutated": "not datos_sensor.shape[0] == 0",
+      "tests": [
+        "test/test_porcentaje_nan.py"
+      ],
+      "line": 101,
+      "index": 3,
+      "status": "KILLED",
+      "summary": "8 failed, 4 passed in 0.54s",
+      "output": "         fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00          NaN     70.0\\n1      S00...aN     70.0\\n8      S001 2026-11-23 09:20:00          NaN     70.0\\n9      S001 2026-11-23 09:30:00          NaN     70.0, 'humedad')\nFAILED test/test_porcentaje_nan.py::TestPorcentajeNaN::test_solo_cuenta_las_ultimas_n_lecturas - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_porcentaje_NaN(   sensor_id               fecha  temperatura  humedad\\n0       S001 2026-11-23 08:00:00          NaN     70.0\\n1       ...     70.0\\n38      S001 2026-11-23 14:20:00         20.0     70.0\\n39      S001 2026-11-23 14:30:00         20.0     70.0, 'temperatura', lecturas=30)\nFAILED test/test_porcentaje_nan.py::TestPorcentajeNaN::test_funciona_sin_columna_sensor_id - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_porcentaje_NaN(                fecha  temperatura  humedad\\n0 2026-11-23 08:00:00         20.0     70.0\\n1 2026-11-23 08:10:00         ... 09:10:00         20.0     70.0\\n8 2026-11-23 09:20:00         20.0     70.0\\n9 2026-11-23 09:30:00         20.0     70.0, 'temperatura')\nFAILED test/test_porcentaje_nan.py::TestPorcentajeNaN::test_dataframe_vacio_da_cero_sin_error - RuntimeWarning: invalid value encountered in scalar divide\nFAILED test/test_porcentaje_nan.py::TestPorcentajeNaN::test_medida_inexistente_lanza_keyerror - Failed: DID NOT RAISE <class 'KeyError'>\nFAILED test/test_porcentaje_nan.py::TestPorcentajeNaN::test_infinito_no_cuenta_como_vacio - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_porcentaje_NaN(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 09:20:00          inf     70.0\\n9      S001 2026-11-23 09:30:00         -inf     70.0, 'temperatura')\n +    where   sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 09:20:00          inf     70.0\\n9      S001 2026-11-23 09:30:00         -inf     70.0 = <function crear_df.<locals>._crear at 0x7fa6eabead40>((([20.0] * 8) + [inf, -inf]))\n8 failed, 4 passed in 0.54s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_edad_sensor",
+      "operator": "negate_condition",
+      "original": "pd.isna(fecha_adquisicion) or pd.isna(ultima_medicion)",
+      "mutated": "not (pd.isna(fecha_adquisicion) or pd.isna(ultima_medicion))",
+      "tests": [
+        "test/test_edad_sensor.py"
+      ],
+      "line": 110,
+      "index": 4,
+      "status": "KILLED",
+      "summary": "9 failed, 5 passed in 0.40s",
+      "output": "825)) < 1\nE       AssertionError: assert 0 < 0.0\nE        +  where 0.0 = puntaje_edad_sensor(Timestamp('2024-03-15 00:00:00'), Timestamp('2029-03-14 00:00:00'))\nE        +    where Timestamp('2029-03-14 00:00:00') = despues_de(1825)\n\ntest/test_edad_sensor.py:105: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_sensor_nuevo_da_100 - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_edad_sensor(Timestamp('2024-03-15 00:00:00'), Timestamp('2024-03-15 00:00:00'))\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_dos_anios_y_medio_da_50 - assert 0.0 == 50 ± 0.1\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 0.1\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_tramo_intermedio_interpola_linealmente - assert 0.0 == 75 ± 0.5\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 75 ± 0.5\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_ejemplo_de_la_reunion - assert 0.0 == 50 ± 1\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 1\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_edad_negativa_da_100 - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_edad_sensor(Timestamp('2025-03-15 00:00:00'), Timestamp('2024-03-15 00:00:00'))\n +    where Timestamp('2025-03-15 00:00:00') = despues_de(365)\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_fecha_vacia_da_cero - AssertionError: assert nan == 0\n +  where nan = puntaje_edad_sensor(NaT, Timestamp('2024-03-15 00:00:00'))\n +    where NaT = pd.NaT\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_fechas_con_zona_horaria_funcionan - assert 0.0 == 50 ± 0.1\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 0.1\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_mezclar_fechas_con_y_sin_zona_lanza_error - Failed: DID NOT RAISE <class 'TypeError'>\nFAILED test/test_edad_sensor.py::TestEdadSensor::test_un_dia_antes_de_los_5_anios_aun_tiene_puntaje - AssertionError: assert 0 < 0.0\n +  where 0.0 = puntaje_edad_sensor(Timestamp('2024-03-15 00:00:00'), Timestamp('2029-03-14 00:00:00'))\n +    where Timestamp('2029-03-14 00:00:00') = despues_de(1825)\n9 failed, 5 passed in 0.40s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_std",
+      "operator": "negate_condition",
+      "original": "umbral is None",
+      "mutated": "not umbral is None",
+      "tests": [
+        "test/test_std.py"
+      ],
+      "line": 120,
+      "index": 5,
+      "status": "KILLED",
+      "summary": "19 failed, 1 passed in 0.84s",
+      "output": "etween instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_umbral_personalizado - assert 80.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 80.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_std.py::TestStd::test_sensor_congelado_da_cero - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_pocas_lecturas_identicas_no_se_consideran_congeladas - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_una_sola_lectura_da_cero - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_dataframe_vacio_da_cero - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_ignora_los_nan - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_todo_nan_da_cero - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_solo_evalua_las_ultimas_n_lecturas - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_datos_desordenados_se_ordenan_por_fecha - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_devuelve_float_entre_0_y_100 - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_umbral_no_positivo_lanza_error[0] - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_std.py::TestStd::test_umbral_no_positivo_lanza_error[-1] - Failed: DID NOT RAISE <class 'ValueError'>\nFAILED test/test_std.py::TestStd::test_los_infinitos_se_tratan_como_vacios - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_el_limite_de_congelado_es_inclusivo - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\nFAILED test/test_std.py::TestStd::test_la_ventana_se_cuenta_en_lecturas_no_en_validas - TypeError: '<=' not supported between instances of 'NoneType' and 'int'\n19 failed, 1 passed in 0.84s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_medidas_imposibles",
+      "operator": "numeric_constant",
+      "original": "30",
+      "mutated": "31",
+      "tests": [
+        "test/test_medidas_imposibles.py"
+      ],
+      "line": 52,
+      "index": 0,
+      "status": "KILLED",
+      "summary": "1 failed, 22 passed in 0.38s",
+      "output": ".....................F.                                                  [100%]\n=================================== FAILURES ===================================\n_______ TestMedidasImposibles.test_ventana_por_defecto_es_de_30_lecturas _______\n\nself = <test_medidas_imposibles.TestMedidasImposibles object at 0x7f8b46404350>\ncrear_df = <function crear_df.<locals>._crear at 0x7f8b46299440>\n\n    def test_ventana_por_defecto_es_de_30_lecturas(self, crear_df):\n        \"\"\"Sin indicar N, solo se evalúan las 30 lecturas más recientes.\n        Entrada: 31 lecturas; la más antigua es imposible y las 30 últimas son válidas.\n        Esperado: 100 (la primera queda fuera de la ventana predeterminada).\"\"\"\n        df = crear_df([99.0] + [20.0] * 30)\n>       assert puntaje_medidas_imposibles(df, T_MIN, T_MAX, \"temperatura\") == 100\nE       AssertionError: assert 67.74193548387098 == 100\nE        +  where 67.74193548387098 = puntaje_medidas_imposibles(   sensor_id               fecha  temperatura  humedad\\n0       S001 2026-11-23 08:00:00         99.0     70.0\\n1       ...     70.0\\n29      S001 2026-11-23 12:50:00         20.0     70.0\\n30      S001 2026-11-23 13:00:00         20.0     70.0, 0, 27, 'temperatura')\n\ntest/test_medidas_imposibles.py:170: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_ventana_por_defecto_es_de_30_lecturas - AssertionError: assert 67.74193548387098 == 100\n +  where 67.74193548387098 = puntaje_medidas_imposibles(   sensor_id               fecha  temperatura  humedad\\n0       S001 2026-11-23 08:00:00         99.0     70.0\\n1       ...     70.0\\n29      S001 2026-11-23 12:50:00         20.0     70.0\\n30      S001 2026-11-23 13:00:00         20.0     70.0, 0, 27, 'temperatura')\n1 failed, 22 passed in 0.38s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "intervalo_real_minutos",
+      "operator": "numeric_constant",
+      "original": "30",
+      "mutated": "31",
+      "tests": [
+        "test/test_saltos_imposibles.py"
+      ],
+      "line": 64,
+      "index": 1,
+      "status": "KILLED",
+      "summary": "1 failed, 30 passed in 0.57s",
+      "output": "..............................F                                          [100%]\n=================================== FAILURES ===================================\n___ TestSaltosImposibles.test_intervalo_inferido_usa_30_lecturas_por_defecto ___\n\nself = <test_saltos_imposibles.TestSaltosImposibles object at 0x7f0eef06eda0>\ncrear_df = <function crear_df.<locals>._crear at 0x7f0ef6b29260>\n\n    def test_intervalo_inferido_usa_30_lecturas_por_defecto(self, crear_df):\n        \"\"\"La inferencia del intervalo también respeta N=30 cuando no se indica.\n        Entrada: 31 fechas con 15 intervalos de 10 min y 15 de 20 min.\n        Esperado: la mediana de los últimos 29 intervalos es 20 min; si incluyera 31 filas sería 15.\"\"\"\n        fechas = [pd.Timestamp(\"2026-11-23 08:00\")]\n        for minutos in [10] * 15 + [20] * 15:\n            fechas.append(fechas[-1] + pd.Timedelta(minutes=minutos))\n        df = pd.DataFrame({\n            \"fecha\": fechas,\n            \"temperatura\": [20.0] * len(fechas),\n            \"humedad\": [70.0] * len(fechas),\n        })\n>       assert intervalo_real_minutos(df) == 20.0\nE       assert 15.0 == 20.0\nE        +  where 15.0 = intervalo_real_minutos(                 fecha  temperatura  humedad\\n0  2026-11-23 08:00:00         20.0     70.0\\n1  2026-11-23 08:10:00      ...4:50:00         20.0     70.0\\n29 2026-11-23 15:10:00         20.0     70.0\\n30 2026-11-23 15:30:00         20.0     70.0)\n\ntest/test_saltos_imposibles.py:238: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_inferido_usa_30_lecturas_por_defecto - assert 15.0 == 20.0\n +  where 15.0 = intervalo_real_minutos(                 fecha  temperatura  humedad\\n0  2026-11-23 08:00:00         20.0     70.0\\n1  2026-11-23 08:10:00      ...4:50:00         20.0     70.0\\n29 2026-11-23 15:10:00         20.0     70.0\\n30 2026-11-23 15:30:00         20.0     70.0)\n1 failed, 30 passed in 0.57s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "datos_ultimos_lecturas",
+      "operator": "method_call",
+      "original": "dataframe.sort_values(by=['fecha'], ascending=True)",
+      "mutated": "dataframe.sample(by=['fecha'], ascending=True)",
+      "tests": [
+        "test/test_datos_ultimas_lecturas.py"
+      ],
+      "line": 48,
+      "index": 2,
+      "status": "KILLED",
+      "summary": "6 failed, 1 passed in 0.23s",
+      "output": "taFrame vacio, sin error\"\"\"\n>       assert datos_ultimos_lecturas(30, crear_df([20.0]).iloc[0:0]).empty\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest/test_datos_ultimas_lecturas.py:58: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nlecturas = 30\ndataframe = Empty DataFrame\nColumns: [sensor_id, fecha, temperatura, humedad]\nIndex: []\n\n    def datos_ultimos_lecturas(lecturas: int, dataframe):\n        if lecturas < 0:\n            raise ValueError(f\"lecturas no puede ser negativo (recibido {lecturas}); tail(-n) devolveria todo menos las primeras n filas\")  # CORRECCION: antes un n negativo devolvia datos equivocados sin avisar\n>       organizado_por_fecha = dataframe.sample(by=['fecha'], ascending=True) # organizamos por fecha donde el elemento 1 es el menos y va ascendiensodo\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: NDFrame.sample() got an unexpected keyword argument 'by'\n\nsrc/variables_salud.py:48: TypeError\n=========================== short test summary info ============================\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_devuelve_las_n_mas_recientes - TypeError: NDFrame.sample() got an unexpected keyword argument 'by'\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_ordena_por_fecha_ascendente - TypeError: NDFrame.sample() got an unexpected keyword argument 'by'\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_n_mayor_que_las_filas_devuelve_todo - TypeError: NDFrame.sample() got an unexpected keyword argument 'by'\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_n_cero_devuelve_vacio - TypeError: NDFrame.sample() got an unexpected keyword argument 'by'\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_no_modifica_el_dataframe_original - TypeError: NDFrame.sample() got an unexpected keyword argument 'by'\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_dataframe_vacio_devuelve_vacio - TypeError: NDFrame.sample() got an unexpected keyword argument 'by'\n6 failed, 1 passed in 0.23s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "datos_ultimos_lecturas",
+      "operator": "method_call",
+      "original": "organizado_por_fecha.tail(lecturas)",
+      "mutated": "organizado_por_fecha.head(lecturas)",
+      "tests": [
+        "test/test_datos_ultimas_lecturas.py"
+      ],
+      "line": 49,
+      "index": 3,
+      "status": "KILLED",
+      "summary": "1 failed, 6 passed in 0.13s",
+      "output": "F......                                                                  [100%]\n=================================== FAILURES ===================================\n__________ TestDatosUltimasLecturas.test_devuelve_las_n_mas_recientes __________\n\nself = <test_datos_ultimas_lecturas.TestDatosUltimasLecturas object at 0x7ff98b068910>\ncrear_df = <function crear_df.<locals>._crear at 0x7ff98b06e340>\n\n    def test_devuelve_las_n_mas_recientes(self, crear_df):\n        \"\"\"Devuelve solo las n lecturas mas recientes.\n        Entrada: 10 lecturas cada 10 min (08:00 a 09:30), n=3\n        Esperado: 3 filas, de 09:10 a 09:30\"\"\"\n        resultado = datos_ultimos_lecturas(3, crear_df([20.0] * 10))\n        assert len(resultado) == 3\n>       assert resultado[\"fecha\"].iloc[0] == pd.Timestamp(\"2026-11-23 09:10\")\nE       AssertionError: assert Timestamp('2026-11-23 08:00:00') == Timestamp('2026-11-23 09:10:00')\nE        +  where Timestamp('2026-11-23 09:10:00') = <class 'pandas._libs.tslibs.timestamps.Timestamp'>('2026-11-23 09:10')\nE        +    where <class 'pandas._libs.tslibs.timestamps.Timestamp'> = pd.Timestamp\n\ntest/test_datos_ultimas_lecturas.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_datos_ultimas_lecturas.py::TestDatosUltimasLecturas::test_devuelve_las_n_mas_recientes - AssertionError: assert Timestamp('2026-11-23 08:00:00') == Timestamp('2026-11-23 09:10:00')\n +  where Timestamp('2026-11-23 09:10:00') = <class 'pandas._libs.tslibs.timestamps.Timestamp'>('2026-11-23 09:10')\n +    where <class 'pandas._libs.tslibs.timestamps.Timestamp'> = pd.Timestamp\n1 failed, 6 passed in 0.13s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_medidas_imposibles",
+      "operator": "builtin_call",
+      "original": "max(0, 1 - error / UMBRAL_MEDIDAS_IMPOSIBLES)",
+      "mutated": "min(0, 1 - error / UMBRAL_MEDIDAS_IMPOSIBLES)",
+      "tests": [
+        "test/test_medidas_imposibles.py"
+      ],
+      "line": 61,
+      "index": 4,
+      "status": "KILLED",
+      "summary": "15 failed, 8 passed in 0.34s",
+      "output": "       20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 09:20:00          inf     70.0\\n9      S001 2026-11-23 09:30:00         -inf     70.0 = <function crear_df.<locals>._crear at 0x7f0d1d8fb740>([20.0, 20.0, 20.0, 20.0, 20.0, 20.0, ...])\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_los_nan_cuentan_en_el_denominador - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_con_n_personalizado_solo_cuenta_esas_lecturas - AssertionError: assert -400.0 == 0\n +  where -400.0 = puntaje_medidas_imposibles(   sensor_id               fecha  temperatura  humedad\\n0       S001 2026-11-23 08:00:00         20.0     70.0\\n1       ...     70.0\\n18      S001 2026-11-23 11:00:00         85.0     70.0\\n19      S001 2026-11-23 11:10:00         20.0     70.0, 0, 27, 'temperatura', lecturas=2)\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_los_limites_por_defecto_son_0_a_27_y_0_a_100 - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_medidas_imposibles(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00          0.5     70.0\\n1      S00....5     70.0\\n8      S001 2026-11-23 09:20:00          0.5     70.0\\n9      S001 2026-11-23 09:30:00          0.5     70.0, *(0, 27), 'temperatura')\n +    where   sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00          0.5     70.0\\n1      S00....5     70.0\\n8      S001 2026-11-23 09:20:00          0.5     70.0\\n9      S001 2026-11-23 09:30:00          0.5     70.0 = <function crear_df.<locals>._crear at 0x7f0d1d8fbb00>(([0.5] * 10))\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_ventana_por_defecto_es_de_30_lecturas - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_medidas_imposibles(   sensor_id               fecha  temperatura  humedad\\n0       S001 2026-11-23 08:00:00         99.0     70.0\\n1       ...     70.0\\n29      S001 2026-11-23 12:50:00         20.0     70.0\\n30      S001 2026-11-23 13:00:00         20.0     70.0, 0, 27, 'temperatura')\n15 failed, 8 passed in 0.34s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_medidas_imposibles",
+      "operator": "builtin_call",
+      "original": "float(puntaje * 100)",
+      "mutated": "int(puntaje * 100)",
+      "tests": [
+        "test/test_medidas_imposibles.py"
+      ],
+      "line": 62,
+      "index": 5,
+      "status": "KILLED",
+      "summary": "1 failed, 22 passed in 0.18s",
+      "output": "......................F                                                  [100%]\n=================================== FAILURES ===================================\n_ TestMedidasImposibles.test_el_resultado_es_float_incluso_si_el_puntaje_es_entero _\n\nself = <test_medidas_imposibles.TestMedidasImposibles object at 0x7fe8e57d4f50>\ncrear_df = <function crear_df.<locals>._crear at 0x7fe8e56014e0>\n\n    def test_el_resultado_es_float_incluso_si_el_puntaje_es_entero(self, crear_df):\n        \"\"\"El contrato de la función establece un puntaje float en escala 0-100.\n        Entrada: lecturas todas válidas, cuyo puntaje matemático es 100.\n        Esperado: un float, no un int.\"\"\"\n        resultado = puntaje_medidas_imposibles(crear_df([20.0] * 10), T_MIN, T_MAX, \"temperatura\")\n>       assert type(resultado) is float\nE       AssertionError: assert <class 'int'> is float\nE        +  where <class 'int'> = type(100)\n\ntest/test_medidas_imposibles.py:177: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_el_resultado_es_float_incluso_si_el_puntaje_es_entero - AssertionError: assert <class 'int'> is float\n +  where <class 'int'> = type(100)\n1 failed, 22 passed in 0.18s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "puntaje_medidas_imposibles",
+      "operator": "negate_condition",
+      "original": "medidas_ultimos_n_dias.shape[0] == 0",
+      "mutated": "not medidas_ultimos_n_dias.shape[0] == 0",
+      "tests": [
+        "test/test_medidas_imposibles.py"
+      ],
+      "line": 58,
+      "index": 6,
+      "status": "KILLED",
+      "summary": "14 failed, 9 passed in 0.33s",
+      "output": "-11-23 08:00:00         20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 09:20:00         20.0     70.0\\n9      S001 2026-11-23 09:30:00         20.0     70.0, 20, 20, 'temperatura')\n +    where   sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 09:20:00         20.0     70.0\\n9      S001 2026-11-23 09:30:00         20.0     70.0 = <function crear_df.<locals>._crear at 0x7f0ceda582c0>(([20.0] * 10))\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_los_nan_cuentan_en_el_denominador - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_con_n_personalizado_solo_cuenta_esas_lecturas - assert 0.0 == 50 ± 5.0e-05\n  \n  comparison failed\n  Obtained: 0.0\n  Expected: 50 ± 5.0e-05\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_los_limites_por_defecto_son_0_a_27_y_0_a_100 - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_medidas_imposibles(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00          0.5     70.0\\n1      S00....5     70.0\\n8      S001 2026-11-23 09:20:00          0.5     70.0\\n9      S001 2026-11-23 09:30:00          0.5     70.0, *(0, 27), 'temperatura')\n +    where   sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00          0.5     70.0\\n1      S00....5     70.0\\n8      S001 2026-11-23 09:20:00          0.5     70.0\\n9      S001 2026-11-23 09:30:00          0.5     70.0 = <function crear_df.<locals>._crear at 0x7f0ceda58cc0>(([0.5] * 10))\nFAILED test/test_medidas_imposibles.py::TestMedidasImposibles::test_ventana_por_defecto_es_de_30_lecturas - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_medidas_imposibles(   sensor_id               fecha  temperatura  humedad\\n0       S001 2026-11-23 08:00:00         99.0     70.0\\n1       ...     70.0\\n29      S001 2026-11-23 12:50:00         20.0     70.0\\n30      S001 2026-11-23 13:00:00         20.0     70.0, 0, 27, 'temperatura')\n14 failed, 9 passed in 0.33s\n"
+    },
+    {
+      "file": "src/variables_salud.py",
+      "function": "intervalo_real_minutos",
+      "operator": "negate_condition",
+      "original": "diffs.empty",
+      "mutated": "not diffs.empty",
+      "tests": [
+        "test/test_saltos_imposibles.py"
+      ],
+      "line": 70,
+      "index": 7,
+      "status": "KILLED",
+      "summary": "16 failed, 15 passed in 0.47s",
+      "output": ":00         20.9     70.0, 'temperatura')\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_el_intervalo_inferido_es_la_mediana_de_las_ultimas_n - assert None == 10.0\n +  where None = intervalo_real_minutos(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0\\n1      S00....0     70.0\\n8      S001 2026-11-23 11:20:00         20.0     70.0\\n9      S001 2026-11-23 11:30:00         20.0     70.0)\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_el_intervalo_inferido_con_una_sola_lectura_es_none - assert nan is None\n +  where nan = intervalo_real_minutos(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0)\n +    where   sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0     70.0 = <function crear_df.<locals>._crear at 0x7f473d828720>([20.0])\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_la_humedad_admite_hasta_6_por_ciento_por_minuto - AssertionError: assert 0.0 == 100\n +  where 0.0 = puntaje_saltos_imposibles(  sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0       20\\n1      S00....0       75\\n3      S001 2026-11-23 08:30:00         20.0       75\\n4      S001 2026-11-23 08:40:00         20.0       75, 'humedad')\n +    where   sensor_id               fecha  temperatura  humedad\\n0      S001 2026-11-23 08:00:00         20.0       20\\n1      S00....0       75\\n3      S001 2026-11-23 08:30:00         20.0       75\\n4      S001 2026-11-23 08:40:00         20.0       75 = <function crear_df.<locals>._crear at 0x7f473d828b80>(([20.0] * 5), humedades=[20, 75, 75, 75, 75])\nFAILED test/test_saltos_imposibles.py::TestSaltosImposibles::test_intervalo_inferido_usa_30_lecturas_por_defecto - assert None == 20.0\n +  where None = intervalo_real_minutos(                 fecha  temperatura  humedad\\n0  2026-11-23 08:00:00         20.0     70.0\\n1  2026-11-23 08:10:00      ...4:50:00         20.0     70.0\\n29 2026-11-23 15:10:00         20.0     70.0\\n30 2026-11-23 15:30:00         20.0     70.0)\n16 failed, 15 passed in 0.47s\n"
+    }
+  ],
+  "notas": [
+    "El resultado 47/47 muertos corresponde a la muestra generada por esta herramienta y estos operadores; no afirma equivalencia completa con todos los operadores o escenarios de mutmut.",
+    "Los datos de demostración datos_sano y datos_danado (variables_salud.py) no se mutaron: son fixtures ilustrativos, no lógica de negocio.",
+    "Los seis mutantes que sobrevivieron en la primera pasada se eliminaron añadiendo siete pruebas de borde; en la corrida final de la muestra no quedaron supervivientes.",
+    "Aclaración (2026-11-26): tools/mutacion_ast.py del paquete fue reescrito después; sus resultados no están en este JSON."
+  ],
+  "verificacion_pytest": {
+    "suite_completa": "pytest -q",
+    "suite_completa_resultado": "364 passed",
+    "comando_ci": "pytest --cov=src --cov-report=term-missing --cov-fail-under=100",
+    "comando_ci_resultado": "364 passed; 100% line coverage",
+    "cobertura_ramas": "100% (118/118 ramas), 363 passed y 1 benchmark deseleccionado; ese benchmark pasa en la suite completa y en el comando CI."
+  }
+}

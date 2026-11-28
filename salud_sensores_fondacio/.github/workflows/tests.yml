@@ -1,0 +1,16 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+        pandas: ["pandas==2.2.3", "pandas>=3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install "${{ matrix.pandas }}" numpy pytest pytest-cov openpyxl
+      - run: pytest --cov=src --cov-report=term-missing --cov-fail-under=100

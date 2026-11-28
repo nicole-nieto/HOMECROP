@@ -1,0 +1,58 @@
+--- original/src/variables_salud.py	2026-11-25 23:03:52.531161967 -0500
++++ src/variables_salud.py	2026-11-25 23:04:04.617997825 -0500
+@@ -28,11 +28,12 @@
+ def puntaje_medidas_imposibles(datos_sensor, limite_inferior, limite_superior, medida: str, lecturas: int = 30):
+     medidas_ultimos_n_dias = datos_ultimos_lecturas(lecturas, datos_sensor) # obtenemos los ultimos n dias
+     medidas_imposibles = medidas_ultimos_n_dias[ (medidas_ultimos_n_dias[medida] < limite_inferior) | (medidas_ultimos_n_dias[medida] > limite_superior) ] # si superan el limite superior o inferior se guarda en esta variable
+-    error = medidas_imposibles.shape[0] / datos_sensor.shape[0] # sacamos el porcentaje de error dividiendo los datos totales por las medidas imposibles detectadas
+-    print("medidas imposibles: ",medidas_imposibles.shape[0])
+-    print("medidas totales: ", datos_sensor.shape[0])
++    # CORRECCION: el denominador son las ultimas n lecturas evaluadas (no todo el historial del sensor)
++    if medidas_ultimos_n_dias.shape[0] == 0:
++        return 0.0  # sin lecturas no hay evidencia de salud: puntaje 0 (antes lanzaba ZeroDivisionError)
++    error = medidas_imposibles.shape[0] / medidas_ultimos_n_dias.shape[0] # porcentaje de error = imposibles / lecturas evaluadas
+     puntaje = max(0, 1 - error/0.10 ) # si el error es 10% (0.10) al dividirse por 0.10 da 1, dando 1-1=0 haciendo que si el 10% de datos son imposibles, da 0. Si hay 20, daria -2, pero max(0, resultado=2) hace que coja el maximo, y 0 va a ser mayoy si hay un negativo, entonces asi aseguramos que el puntaje es 0 si el 10% de los datos son valores sin sentido
+-    return puntaje
++    return float(puntaje * 100) # CORRECCION: escala 0-100 como las demas funciones (antes devolvia 0-1)
+ 
+ def puntaje_saltos_imposibles(datos_sensor, medida: str, intervalo_tiempo: int = 10, lecturas: int = 30):
+     # si es temperatura, en un minuto solo puede variar en un invernadero bogota MAXIMO 1.2 grados y 6% en humedad
+@@ -43,29 +44,32 @@
+         valor_normal_medida_por_minuto = 6  # medida 1, media 2, media 3, medida 4 1.2 * 30
+     no_medibles = intervalo_tiempo*2 # si durante 3 intervalos de tiempo no se mide nada, no se cuenta, puesto que esto lo castiga el porcentaje de NaN
+     datos_sensor_limpio = datos_sensor.dropna(subset=[medida]) # dependiendo si se evalua temperatura o humedad, se limpian los valores NaN
+-    datos_sensor_limpio =  datos_ultimos_lecturas(lecturas, datos_sensor_limpio) # nos asegramos que esten organizado en las ultimas 5 horas
++    datos_sensor_limpio =  datos_ultimos_lecturas(lecturas, datos_sensor_limpio).copy() # nos asegramos que esten organizado en las ultimas 5 horas (.copy() evita SettingWithCopyWarning)
+     datos_sensor_limpio["intervalo_tiempo"] = datos_sensor_limpio["fecha"].diff().dt.total_seconds() / 60 # sacamos una nueva columna que calcule la diferencia entre una fecha y la otra en minutos, para poder ver si se pasa de la variable "no_medibles"
+     datos_sensor_limpio["saltos"] = datos_sensor_limpio[medida].diff().abs() # sacamos los diferencia entre una medida y otra, es decir restamos el valor actual de la fila que se evalua con la anterior (la primera fila es NaN porque no tiene un anterior)
+     datos_sensor_limpio = datos_sensor_limpio[ datos_sensor_limpio["intervalo_tiempo"] <= no_medibles ] # aca volvemos NaN los saltos en el que el intervalo pasado entre una medicion y otra, es mayor a la variable variacion_maxima, para no medir intervalos muy largos, pues en ese caso la variacion de la temperatura o humedad si puede variar en extremos y solo queremos saber que tanto varia en intervalos cortos para saber el ruido del sensor ( que tanto varian los datos de forma normal)
+     datos_sensor_limpio["maximo_salto"] = datos_sensor_limpio["intervalo_tiempo"] * valor_normal_medida_por_minuto # 1.2 * 10 = 12
+     imposibles = (datos_sensor_limpio["saltos"] > datos_sensor_limpio["maximo_salto"]).sum() # si un salto pasa la variacion maxima, es un salto imposible
+     total_medidos = datos_sensor_limpio["saltos"].notna().sum() # son el total de saltos evaluados, no contamos nulos porque esa variables la castiga el porcentaje de nulos
++    if total_medidos == 0:
++        return 0.0  # CORRECCION: ningun salto evaluable (pocas filas o huecos > 2 intervalos): antes daba NaN con RuntimeWarning
+     error = imposibles/total_medidos
+     puntaje = max(0, 1-error/0.20)
+-    return puntaje*100
++    return float(puntaje*100)
+ 
+ def puntaje_porcentaje_NaN(datos_sensor, medida: str, lecturas: int = 30):
+     datos_sensor = datos_ultimos_lecturas(lecturas, datos_sensor)
++    if datos_sensor.shape[0] == 0:
++        return 0.0  # CORRECCION: antes lanzaba IndexError por el print de sensor_id con DataFrame vacio
+     numero_nulls = datos_sensor[medida].isna().sum()
+     porcentaje = numero_nulls/datos_sensor.shape[0]
+     puntaje = max(0, 1-porcentaje/0.30)
+-    print(f"sensor: {datos_sensor["sensor_id"].iloc[0]}")
+-    return puntaje*100
++    # CORRECCION: se elimino el print del sensor_id; obligaba a que el DataFrame trajera la columna sensor_id
++    return float(puntaje*100)
+ 
+ def puntaje_edad_sensor(fecha_adquisicion, ultima_medicion):
+     edad = (ultima_medicion - fecha_adquisicion).days / 365.2
+-    print(f"edad: {edad}")
+-    return np.interp(edad, [0, 2.5, 5], [100, 50, 0])
++    return float(np.interp(edad, [0, 2.5, 5], [100, 50, 0]))
+ 
+ #def puntaje_std
+ 

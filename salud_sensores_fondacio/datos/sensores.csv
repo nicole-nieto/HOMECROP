@@ -1,0 +1,17 @@
+sensor_id,categoria_sensor,tipo_sensor,material_a_medir,fecha_adquisicion
+S001,DHT22,hibrido,aire,2026-03-15
+S002,DHT11,hibrido,aire,2024-08-20
+S003,SHT31,hibrido,aire,2025-06-10
+S004,DHT11,hibrido,aire,2023-05-02
+S005,capacitivo-NTC,hibrido,sustrato,2026-08-01
+S006,capacitivo-NTC,hibrido,sustrato,2024-11-18
+S007,DS18B20,temperatura,sustrato,2025-09-05
+S008,DS18B20,temperatura,sustrato,2024-02-27
+S009,DS18B20,temperatura,aire,2023-10-14
+S010,termistor-NTC,temperatura,aire,2026-05-22
+S011,capacitivo,humedad,sustrato,2026-01-30
+S012,capacitivo,humedad,sustrato,2024-04-09
+S013,resistivo,humedad,sustrato,2023-07-25
+S014,higrometro-HR,humedad,aire,2025-12-03
+S015,DHT22,hibrido,aire,2025-02-17
+S016,capacitivo-NTC,hibrido,sustrato,2025-10-11
