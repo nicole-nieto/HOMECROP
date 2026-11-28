@@ -1,0 +1,60 @@
+<?php
+session_start();
+header('Content-Type: application/json');
+
+require_once 'conexion.php';
+$objeto = new Conexion();
+$conexion = $objeto->Conectar();
+
+$usuario  = isset($_POST['usuario'])  ? trim($_POST['usuario'])  : '';
+$password = isset($_POST['password']) ? (string) $_POST['password'] : '';
+
+if ($usuario === '' || $password === '') {
+    echo json_encode(['ok' => false, 'msg' => 'Usuario y contraseña son obligatorios']);
+    exit;
+}
+
+try {
+    $stmt = $conexion->prepare("SELECT id, usuario, password FROM usuarios WHERE usuario = :usuario LIMIT 1");
+    $stmt->bindParam(':usuario', $usuario, PDO::PARAM_STR);
+    $stmt->execute();
+
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row) {
+        // Usuario no encontrado
+        $_SESSION["s_usuario"] = null;
+        echo json_encode(['ok' => false, 'msg' => 'Usuario o contraseña incorrectos']);
+        exit;
+    }
+
+    $stored = (string)$row['password'];
+    $passOk = false;
+
+    // 1) Si la BD tiene bcrypt/argon2 (password_hash), úsalo
+    if (function_exists('password_verify') && (strlen($stored) > 32)) {
+        $passOk = password_verify($password, $stored);
+    }
+
+    // 2) Si la BD tiene MD5 (32 hex)
+    if (!$passOk && preg_match('/^[0-9a-f]{32}$/i', $stored)) {
+        $passOk = (strtolower($stored) === md5($password));
+    }
+
+    // 3) Compatibilidad: si la BD tiene texto plano (NO recomendado)
+    if (!$passOk) {
+        $passOk = hash_equals($stored, $password);
+    }
+
+    if ($passOk) {
+        $_SESSION["s_usuario"] = $row['usuario'];
+        echo json_encode(['ok' => true, 'msg' => 'Autenticación exitosa']);
+    } else {
+        $_SESSION["s_usuario"] = null;
+        echo json_encode(['ok' => false, 'msg' => 'Usuario o contraseña incorrectos']);
+    }
+} catch (Exception $e) {
+    $_SESSION["s_usuario"] = null;
+    echo json_encode(['ok' => false, 'msg' => 'Error en el servidor: ' . $e->getMessage()]);
+} finally {
+    $conexion = null;
+}

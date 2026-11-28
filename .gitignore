@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.log
+vendor/
+node_modules/
+
+# Local Docker and database artifacts
+mysql/
+*.sqlite
+*.sqlite3

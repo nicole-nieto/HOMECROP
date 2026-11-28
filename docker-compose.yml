@@ -1,0 +1,72 @@
+services:
+  app:
+    build:
+      context: .
+    container_name: homecrop-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-login_2019}
+      DB_USER: ${APP_DB_USER:-homecrop_app}
+      DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      APP_DB_NAME: ${APP_DB_NAME:-crud_2019}
+      TZ: America/Bogota
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost/health.php"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  migrate:
+    build:
+      context: .
+    command: ["php", "/var/www/html/bin/migrate.php"]
+    restart: "no"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-login_2019}
+      APP_DB_NAME: ${APP_DB_NAME:-crud_2019}
+      APP_DB_USER: ${APP_DB_USER:-homecrop_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      TZ: America/Bogota
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: homecrop-db
+    restart: unless-stopped
+    command: ["--default-time-zone=-05:00"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${DB_NAME:-login_2019}
+      TZ: America/Bogota
+    volumes:
+      - homecrop_mysql:/var/lib/mysql
+      - ./login_2019.sql:/docker-entrypoint-initdb.d/01-login.sql:ro
+      - ./dashboard/crud_2019.sql:/docker-entrypoint-initdb.d/02-crud.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  homecrop_mysql:
+    name: homecrop_homecrop_mysql
+    external: true
+
+networks:
+  default:
+    name: homecrop-net
+    external: true

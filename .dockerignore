@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+*.log
+Dockerfile*
+docker-compose*.yml
+codigo.backup.js
+login_migracion_md5.sql
+node_modules
+vendor
