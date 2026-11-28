@@ -1,4 +1,6 @@
 <?php
+header("Location: /dashboard/salud_sensores.php");
+exit;
 /**
  * Panel Diario
  *
