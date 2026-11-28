@@ -1,7 +1,8 @@
 <?php
-session_start();
-
 header('Content-Type: application/json; charset=utf-8');
+
+/* Temporal para pruebas en Render sin BD de login:
+session_start();
 
 if (!isset($_SESSION["s_usuario"]) || $_SESSION["s_usuario"] === null) {
     http_response_code(401);
@@ -10,6 +11,7 @@ if (!isset($_SESSION["s_usuario"]) || $_SESSION["s_usuario"] === null) {
 }
 
 require_once __DIR__ . '/../bd/auth.php';
+*/
 
 $basePythonDir = __DIR__ . '/../../salud_sensores_fondacio';
 $rutaCsvSalud = getenv('SALUD_CSV_PATH') ?: ($basePythonDir . '/salud_sensores.csv');
