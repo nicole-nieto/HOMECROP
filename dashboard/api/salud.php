@@ -390,3 +390,35 @@ if (empty($eventos)) {
     ];
 }
 
+echo json_encode([
+    "ok" => true,
+    "periodo" => $periodo,
+    "sensor_id" => $sensorId,
+    "ultima_actualizacion" => $calculadoEl ?: ($ultimaLectura ?: '--'),
+    "ultima_lectura" => $ultimaLectura ?: '--',
+    "dias_sin_datos" => $diasSinDatos,
+    "salud_general" => [
+        "puntaje" => $saludGeneral,
+        "semaforo" => semaforoEstado($saludGeneral)
+    ],
+    "salud_temperatura" => [
+        "puntaje" => $saludTemp,
+        "semaforo" => semaforoEstado($saludTemp)
+    ],
+    "salud_humedad" => [
+        "puntaje" => $saludHum,
+        "semaforo" => semaforoEstado($saludHum)
+    ],
+    "sensor_congelado" => $congelado,
+    "evolucion" => [
+        "labels" => $labelsEvolucion,
+        "valores" => $serieEvolucion
+    ],
+    "fisicas" => [
+        "labels" => $labelsFisicas,
+        "temperatura" => $serieTemp,
+        "humedad" => $serieHum
+    ],
+    "componentes" => $componentes,
+    "eventos" => $eventos
+], JSON_UNESCAPED_UNICODE);
