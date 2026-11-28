@@ -245,3 +245,256 @@ require_once "vistas/parte_superior.php";
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
+
+
+(function () {
+  let chartEvolucion = null;
+  let chartTemp = null;
+  let chartHum = null;
+
+  const textosPeriodo = {
+    '24h': 'Últimas 24 horas',
+    '7d': 'Últimos 7 días',
+    '30d': 'Últimos 30 días',
+    'todo': 'Todo el historial'
+  };
+
+  const bandasSaludPlugin = {
+    id: 'bandasSaludPlugin',
+    beforeDatasetsDraw(chart) {
+      const { ctx, chartArea, scales } = chart;
+      if (!chartArea || !scales.y) return;
+
+      const yTop = chartArea.top;
+      const yBottom = chartArea.bottom;
+      const y80 = Math.max(yTop, Math.min(yBottom, scales.y.getPixelForValue(80)));
+      const y50 = Math.max(yTop, Math.min(yBottom, scales.y.getPixelForValue(50)));
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(28, 200, 138, 0.12)';
+      ctx.fillRect(chartArea.left, yTop, chartArea.right - chartArea.left, y80 - yTop);
+
+      ctx.fillStyle = 'rgba(246, 194, 62, 0.14)';
+      ctx.fillRect(chartArea.left, y80, chartArea.right - chartArea.left, y50 - y80);
+
+      ctx.fillStyle = 'rgba(231, 74, 59, 0.12)';
+      ctx.fillRect(chartArea.left, y50, chartArea.right - chartArea.left, yBottom - y50);
+
+      ctx.beginPath();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(231, 74, 59, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(chartArea.left, y50);
+      ctx.lineTo(chartArea.right, y50);
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+
+  function renderEvolucion(labels, valores) {
+    const ctx = document.getElementById('graficaEvolucion').getContext('2d');
+    if (chartEvolucion) {
+      chartEvolucion.data.labels = labels;
+      chartEvolucion.data.datasets[0].data = valores;
+      chartEvolucion.update();
+      return;
+    }
+    chartEvolucion = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Salud del sensor',
+          data: valores,
+          borderColor: '#1cc88a',
+          backgroundColor: 'rgba(28, 200, 138, 0.15)',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: '#1cc88a',
+          tension: 0.25,
+          fill: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 0, max: 100 }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      },
+      plugins: [bandasSaludPlugin]
+    });
+  }
+
+  function renderLineaFisica(canvasId, chartRefSetter, getChartRef, labels, valores, colorHex, yMin, yMax) {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    const existing = getChartRef();
+    if (existing) {
+      existing.data.labels = labels;
+      existing.data.datasets[0].data = valores;
+      existing.update();
+      return;
+    }
+    const created = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: valores,
+          borderColor: colorHex,
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          pointRadius: 2,
+          tension: 0.25,
+          spanGaps: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { suggestedMin: yMin, suggestedMax: yMax }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+    chartRefSetter(created);
+  }
+
+  function renderComponentes(componentes, congelado) {
+    const tbody = document.getElementById('tablaComponentes');
+    tbody.innerHTML = '';
+
+    componentes.forEach(c => {
+      const est = c.estado || { texto: 'Sin datos', badge: 'badge-secondary' };
+      const puntajeTxt = (c.puntaje !== null && c.puntaje !== undefined) ? c.puntaje : '--';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="font-weight-bold text-gray-800">${c.metrica}</td>
+        <td class="text-right">${puntajeTxt}</td>
+        <td class="text-right"><span class="badge ${est.badge}">${est.texto}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const trCong = document.createElement('tr');
+    trCong.innerHTML = `
+      <td class="font-weight-bold text-gray-800">Sensor congelado</td>
+      <td class="text-right">${congelado ? 'Sí' : 'No detectado'}</td>
+      <td class="text-right">
+        <span class="badge ${congelado ? 'badge-danger' : 'badge-light border text-muted'}">
+          ${congelado ? 'Alerta' : 'Sin alerta'}
+        </span>
+      </td>
+    `;
+    tbody.appendChild(trCong);
+  }
+
+  function renderEventos(eventos) {
+    const cont = document.getElementById('listaEventos');
+    cont.innerHTML = '';
+
+    eventos.forEach(ev => {
+      const puntoColor = ev.tipo === 'danger' ? 'text-danger' : (ev.tipo === 'warning' ? 'text-warning' : 'text-success');
+      const div = document.createElement('div');
+      div.className = 'mb-3 pb-2 border-bottom';
+      div.innerHTML = `
+        <div class="small text-muted">
+          <i class="fas fa-circle ${puntoColor} mr-1" style="font-size: 0.65rem;"></i>
+          ${ev.fecha} — <strong class="text-gray-800">${ev.titulo}</strong>
+        </div>
+        <div class="small text-muted mt-1">${ev.detalle}</div>
+      `;
+      cont.appendChild(div);
+    });
+  }
+
+  async function cargarDashboard() {
+    const periodo = document.getElementById('selectorPeriodo').value || '7d';
+    const textoPeriodo = textosPeriodo[periodo] || 'Últimos 7 días';
+
+    document.getElementById('etiquetaPeriodoEvolucion').textContent = `${textoPeriodo} · Umbral crítico: 50`;
+    document.querySelectorAll('.etiqueta-periodo-fisica').forEach(el => {
+      el.textContent = textoPeriodo;
+    });
+
+    try {
+      const resp = await fetch(`api/salud.php?periodo=${encodeURIComponent(periodo)}`, { credentials: 'same-origin' });
+      const data = await resp.json();
+
+      if (!resp.ok || !data.ok) {
+        document.getElementById('listaEventos').innerHTML =
+          `<div class="alert alert-danger small mb-0">${data.error || 'Error al cargar datos'}</div>`;
+        return;
+      }
+
+      document.getElementById('subtituloSensor').textContent =
+        `Sensor ${data.sensor_id} · Monitoreo continuo y diagnóstico de confiabilidad`;
+      document.getElementById('ultimaActualizacionBadge').textContent =
+        `Última actualización: ${data.ultima_actualizacion}`;
+
+      const gPuntaje = data.salud_general?.puntaje;
+      const gSem = data.salud_general?.semaforo || { texto: 'Sin datos', badge: 'badge-secondary', color: 'secondary' };
+
+      document.getElementById('kpiCardSalud').className = `card border-left-${gSem.color} shadow h-100 py-2`;
+      document.getElementById('kpiSaludValor').textContent =
+        (gPuntaje !== null && gPuntaje !== undefined) ? `${Number(gPuntaje).toFixed(0)} / 100` : '-- / 100';
+      document.getElementById('kpiSaludSub').innerHTML =
+        `<span class="badge ${gSem.badge}">${gSem.texto}</span>`;
+
+      document.getElementById('kpiCardEstado').className = `card border-left-${gSem.color} shadow h-100 py-2`;
+      document.getElementById('kpiEstadoTexto').textContent = gSem.texto;
+      document.getElementById('kpiEstadoDetalle').textContent =
+        (data.dias_sin_datos !== null && data.dias_sin_datos > 1)
+          ? `Sin datos hace ${Number(data.dias_sin_datos).toFixed(1)} días`
+          : 'Lecturas al día';
+
+      const tPuntaje = data.salud_temperatura?.puntaje ?? 0;
+      const hPuntaje = data.salud_humedad?.puntaje ?? 0;
+      document.getElementById('kpiTempValor').textContent = `${Number(tPuntaje).toFixed(0)} / 100`;
+      document.getElementById('kpiHumValor').textContent = `${Number(hPuntaje).toFixed(0)} / 100`;
+
+      renderEvolucion(data.evolucion?.labels || [], data.evolucion?.valores || []);
+      renderLineaFisica(
+        'graficaTemp',
+        v => { chartTemp = v; },
+        () => chartTemp,
+        data.fisicas?.labels || [],
+        data.fisicas?.temperatura || [],
+        '#1cc88a',
+        0,
+        30
+      );
+      renderLineaFisica(
+        'graficaHum',
+        v => { chartHum = v; },
+        () => chartHum,
+        data.fisicas?.labels || [],
+        data.fisicas?.humedad || [],
+        '#36b9cc',
+        0,
+        100
+      );
+      renderComponentes(data.componentes || [], Boolean(data.sensor_congelado));
+      renderEventos(data.eventos || []);
+    } catch (err) {
+      console.error(err);
+      document.getElementById('listaEventos').innerHTML =
+        `<div class="alert alert-danger small mb-0">Error de conexión con api/salud.php</div>`;
+    }
+  }
+
+  document.getElementById('selectorPeriodo').addEventListener('change', cargarDashboard);
+  document.getElementById('btnRefrescar').addEventListener('click', cargarDashboard);
+  document.addEventListener('DOMContentLoaded', cargarDashboard);
+})();
+</script>
+
+<?php
+require_once "vistas/parte_inferior.php";
+?>
